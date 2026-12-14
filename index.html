@@ -72,6 +72,46 @@
       margin: 0 auto;
     }
 
+    /* README & Fee Bar */
+    .readme-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.9rem;
+      padding: 0.85rem 1.1rem;
+      margin: 1.25rem auto 0;
+      max-width: 680px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+      text-align: left;
+    }
+
+    .readme-notice {
+      color: var(--text-muted);
+      flex: 1 1 280px;
+    }
+
+    .readme-fee-btn {
+      display: inline-block;
+      padding: 0.48rem 0.95rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.84rem;
+      background: var(--primary);
+      color: #0f172a;
+      white-space: nowrap;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .readme-fee-btn:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
     /* Filter Tabs */
     .filters {
       display: flex;
@@ -354,6 +394,10 @@
       .track-title {
         white-space: normal;
       }
+      .readme-fee-btn {
+        width: 100%;
+        text-align: center;
+      }
     }
   </style>
 </head>
@@ -364,6 +408,21 @@
       <div class="badge-top">4th Year Medicine • Study Soundtrack</div>
       <h1>Gynecology, Obstetrics &amp; Pediatrics</h1>
       <p>Álbum de estudio ordenado por programa académico. Selecciona una pista para escuchar o despliega la letra para repasar los conceptos clave.</p>
+
+      <div class="readme-bar">
+        <span class="readme-notice">
+          ¿Te sirvió para repasar? En el README tenés los detalles del proyecto y las opciones de aporte (fee).
+        </span>
+        <a
+          id="readmeFeeBtn"
+          class="readme-fee-btn"
+          href="https://github.com/TU_USUARIO/TU_REPO#readme"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          README &amp; Fee
+        </a>
+      </div>
     </header>
 
     <div class="filters">
@@ -392,235 +451,5 @@
   </div>
 
   <script>
-    // =========================================================================
-    // LISTA DE PISTAS DEL ÁLBUM
-    // Para agregar nuevas canciones, añade un objeto más a este arreglo y sube
-    // el archivo .mp3 correspondiente dentro de la carpeta /audio/
-    // =========================================================================
     const tracks = [
       {
-        id: "01.1",
-        subject: "obgyn",
-        subjectLabel: "Ginecología / Obstetricia",
-        title: "Prenatal Care I: Diagnosis, Dating & First Visit",
-        subtitle: "Presunción, probabilidad y certeza • FUM y LCN • Calendario de controles y anamnesis",
-        src: "audio/01_1_prenatal_care.mp3",
-        available: true,
-        lyrics: `[Verse]
-Everyone loves in their own way
-Sometimes the fruit is a brand new life
-And prenatal care
-Means keeping it safe,
-To prevent any pain or strife
-A pregnancy test and pelvic signs fall under probability
-And you also need to know its age
-Symptoms fall under presumption
-
-[Verse]
-First comes the pregnancy test
-Then listen to a song
-One line, two lines
-Now you're getting ready,
-And a probability...
-
-Now it will be a lovely baby
-Fetal heartbeats or ultrasound view, certainty is arriving
-Gestational age and EDD calculation
-Rely on LMP and early ultrasound
-
-[Chorus]
-When fetal heartbeats
-Are heard from the baby
-With a Pinard horn...
-Or an ultrasound
-With Doppler, without Doppler
-I don't care at all...
-Because we are going to have
-A healthy baby
-
-[Verse]
-Next comes the timeline
-Last menstrual period
-Estimated due date
-Early ultrasound,
-Crown-rump length
-In the first trimester
-As the gold standard
-To date that baby.
-
-[Verse]
-Then the checkups begin
-Frequency of control
-Standard schedule
-Low risk, high risk
-Monthly till 28 weeks, which is 6 months
-Every two weeks till 36, roughly eight months
-And weekly from then on, after 36
-From the eighth to the ninth month
-Right until delivery...
-
-[Bridge]
-Get ready because here comes
-Your first consultation
-Obstetric risk, anamnesis
-History and risk
-History is easy, personal, family
-Surgical, past births or C-sections
-Abortions and spacing
-Weight of previous babies.`
-      },
-      {
-        id: "01.2",
-        subject: "obgyn",
-        subjectLabel: "Ginecología / Obstetricia",
-        title: "Prenatal Care II: Obstetric Exam & Red Flags",
-        subtitle: "Factores de alto riesgo • Altura uterina • Maniobras de Leopold • FCF y signos de alarma",
-        src: "audio/01_2_obstetric_exam.mp3",
-        available: false,
-        lyrics: `[Próximamente]
-Aquí irá la letra de la Pista 01.2 sobre Examen Físico Obstétrico y Signos de Alarma.
-Cuando generes el audio en Suno, guárdalo como audio/01_2_obstetric_exam.mp3 y cambia "available: false" a "available: true".`
-      },
-      {
-        id: "02.1",
-        subject: "peds",
-        subjectLabel: "Pediatría",
-        title: "Newborn Care & Neonatal Resuscitation",
-        subtitle: "Adaptación neonatal • Apgar • Recepción del recién nacido y pasos iniciales",
-        src: "audio/02_1_newborn_care.mp3",
-        available: false,
-        lyrics: `[Próximamente]
-Espacio reservado para la primera pista del módulo de Pediatría.`
-      }
-    ];
-
-    const trackListEl = document.getElementById("track-list");
-    const audioPlayer = document.getElementById("audio-player");
-    const nowPlayingEl = document.getElementById("now-playing");
-    const prevBtn = document.getElementById("prev-btn");
-    const nextBtn = document.getElementById("next-btn");
-    const filterBtns = document.querySelectorAll(".filter-btn");
-
-    let currentFilter = "all";
-    let currentTrackIndex = -1;
-
-    function formatLyrics(raw) {
-      return raw.replace(/(\[.*?\])/g, '<span class="lyrics-tag">$1</span>');
-    }
-
-    function renderTracks() {
-      trackListEl.innerHTML = "";
-
-      tracks.forEach((track, index) => {
-        if (currentFilter !== "all" && track.subject !== currentFilter) return;
-
-        const isPlaying = index === currentTrackIndex && !audioPlayer.paused;
-        const card = document.createElement("article");
-        card.className = `track-card ${index === currentTrackIndex ? "playing" : ""} ${!track.available ? "upcoming" : ""}`;
-
-        const tagClass = track.subject === "obgyn" ? "tag-obgyn" : "tag-peds";
-
-        card.innerHTML = `
-          <div class="track-main">
-            <div class="track-left">
-              <button class="play-btn" data-index="${index}" ${!track.available ? "disabled" : ""} aria-label="Reproducir ${track.title}">
-                ${isPlaying ? "❚❚" : "▶"}
-              </button>
-              <div class="track-info">
-                <div class="track-meta">
-                  <span class="track-num">TRACK ${track.id}</span>
-                  <span class="subject-tag ${tagClass}">${track.subjectLabel}</span>
-                  ${!track.available ? '<span class="status-soon">En producción</span>' : ""}
-                </div>
-                <div class="track-title">${track.title}</div>
-                <div class="track-sub">${track.subtitle}</div>
-              </div>
-            </div>
-            <button class="lyrics-toggle" data-lyrics="${index}">Ver letra</button>
-          </div>
-          <div class="lyrics-panel" id="lyrics-${index}">
-            <div class="lyrics-text">${formatLyrics(track.lyrics)}</div>
-          </div>
-        `;
-
-        trackListEl.appendChild(card);
-      });
-
-      // Eventos de reproducción
-      document.querySelectorAll(".play-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const idx = Number(btn.dataset.index);
-          playTrack(idx);
-        });
-      });
-
-      // Eventos de despliegue de letra
-      document.querySelectorAll(".lyrics-toggle").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const idx = btn.dataset.lyrics;
-          const panel = document.getElementById(`lyrics-${idx}`);
-          const isOpen = panel.classList.toggle("open");
-          btn.textContent = isOpen ? "Ocultar letra" : "Ver letra";
-        });
-      });
-    }
-
-    function playTrack(index) {
-      const track = tracks[index];
-      if (!track || !track.available) return;
-
-      if (currentTrackIndex === index) {
-        if (audioPlayer.paused) {
-          audioPlayer.play();
-        } else {
-          audioPlayer.pause();
-        }
-        renderTracks();
-        return;
-      }
-
-      currentTrackIndex = index;
-      audioPlayer.src = track.src;
-      audioPlayer.play().catch(() => {
-        nowPlayingEl.innerHTML = `<span>Aviso:</span> Sube el archivo <strong>${track.src}</strong> para escucharlo`;
-      });
-      nowPlayingEl.innerHTML = `<span>Track ${track.id}:</span> ${track.title}`;
-      renderTracks();
-    }
-
-    function playAdjacent(step) {
-      const availableIndices = tracks
-        .map((t, i) => (t.available ? i : -1))
-        .filter(i => i !== -1);
-
-      if (availableIndices.length === 0) return;
-
-      const pos = availableIndices.indexOf(currentTrackIndex);
-      if (pos === -1) {
-        playTrack(availableIndices[0]);
-      } else {
-        const nextPos = (pos + step + availableIndices.length) % availableIndices.length;
-        playTrack(availableIndices[nextPos]);
-      }
-    }
-
-    audioPlayer.addEventListener("play", renderTracks);
-    audioPlayer.addEventListener("pause", renderTracks);
-    audioPlayer.addEventListener("ended", () => playAdjacent(1));
-
-    prevBtn.addEventListener("click", () => playAdjacent(-1));
-    nextBtn.addEventListener("click", () => playAdjacent(1));
-
-    filterBtns.forEach(btn => {
-      btn.addEventListener("click", () => {
-        filterBtns.forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentFilter = btn.dataset.filter;
-        renderTracks();
-      });
-    });
-
-    renderTracks();
-  </script>
-</body>
-</html>
