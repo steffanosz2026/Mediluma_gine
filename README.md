@@ -4,6 +4,7 @@ Lo podes hacer hoy o despues igual no hay problema
 Metodos de pago:
 
 Mi dinero cuenta N0          ---> 2479270
+
 Mi dinero internacional N0   ---> 3701456817
 
 Mercado Pago                 ---> https://mpago.la/1mmEDt4
