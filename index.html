@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4th Year Medicine – Study Album (OB/GYN &amp; Pediatrics)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-hover: #263349;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-obgyn: #ec4899;
+      --accent-peds: #06b6d4;
+      --primary: #38bdf8;
+      --primary-glow: rgba(56, 189, 248, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 120px;
+    }
+
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .badge-top {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--primary);
+      background: var(--primary-glow);
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+
+    header h1 {
+      font-size: 1.9rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.4rem;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* Filter Tabs */
+    .filters {
+      display: flex;
+      justify-content: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.75rem;
+    }
+
+    .filter-btn {
+      background: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn:hover {
+      color: var(--text);
+      border-color: var(--primary);
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      color: #0f172a;
+      border-color: var(--primary);
+    }
+
+    /* Track List */
+    .track-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .track-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .track-card.playing {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px var(--primary), 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .track-card.upcoming {
+      opacity: 0.72;
+    }
+
+    .track-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 1.2rem;
+    }
+
+    .track-left {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      min-width: 0;
+    }
+
+    .play-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: none;
+      background: var(--primary);
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .play-btn:hover:not(:disabled) {
+      transform: scale(1.06);
+    }
+
+    .play-btn:disabled {
+      background: var(--border);
+      color: var(--text-muted);
+      cursor: not-allowed;
+    }
+
+    .track-info {
+      min-width: 0;
+    }
+
+    .track-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.2rem;
+    }
+
+    .track-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .subject-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.15rem 0.55rem;
+      border-radius: 6px;
+    }
+
+    .tag-obgyn {
+      background: rgba(236, 72, 153, 0.16);
+      color: #f472b6;
+    }
+
+    .tag-peds {
+      background: rgba(6, 182, 212, 0.16);
+      color: #22d3ee;
+    }
+
+    .status-soon {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      background: rgba(148, 163, 184, 0.15);
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+    }
+
+    .track-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .track-sub {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .lyrics-toggle {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .lyrics-toggle:hover {
+      background: var(--surface-hover);
+      border-color: var(--text-muted);
+    }
+
+    /* Collapsible Lyrics */
+    .lyrics-panel {
+      display: none;
+      padding: 1.2rem 1.4rem;
+      background: #131c31;
+      border-top: 1px solid var(--border);
+    }
+
+    .lyrics-panel.open {
+      display: block;
+    }
+
+    .lyrics-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88rem;
+      white-space: pre-wrap;
+      color: #e2e8f0;
+      line-height: 1.65;
+    }
+
+    .lyrics-tag {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    /* Sticky Bottom Player */
+    .player-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 0.85rem 1.25rem;
+      z-index: 100;
+    }
+
+    .player-inner {
+      max-width: 880px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .player-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .now-playing {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .now-playing span {
+      color: var(--primary);
+      margin-right: 0.4rem;
+    }
+
+    .player-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .ctrl-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.3rem 0.65rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .ctrl-btn:hover {
+      border-color: var(--primary);
+    }
+
+    audio {
+      width: 100%;
+      height: 36px;
+      border-radius: 8px;
+    }
+
+    @media (max-width: 600px) {
+      .track-main {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .lyrics-toggle {
+        width: 100%;
+        text-align: center;
+      }
+      .track-title {
+        white-space: normal;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div class="badge-top">4th Year Medicine • Study Soundtrack</div>
+      <h1>Gynecology, Obstetrics &amp; Pediatrics</h1>
+      <p>Álbum de estudio ordenado por programa académico. Selecciona una pista para escuchar o despliega la letra para repasar los conceptos clave.</p>
+    </header>
+
+    <div class="filters">
+      <button class="filter-btn active" data-filter="all">Todas las pistas</button>
+      <button class="filter-btn" data-filter="obgyn">Ginecología y Obstetricia</button>
+      <button class="filter-btn" data-filter="peds">Pediatría</button>
+    </div>
+
+    <main id="track-list" class="track-list"></main>
+  </div>
+
+  <!-- Reproductor fijo inferior -->
+  <div class="player-bar">
+    <div class="player-inner">
+      <div class="player-top">
+        <div class="now-playing" id="now-playing">
+          <span>Listo:</span> Selecciona una pista para reproducir
+        </div>
+        <div class="player-controls">
+          <button class="ctrl-btn" id="prev-btn" title="Pista anterior">⏮ Anterior</button>
+          <button class="ctrl-btn" id="next-btn" title="Siguiente pista">Siguiente ⏭</button>
+        </div>
+      </div>
+      <audio id="audio-player" controls preload="metadata"></audio>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // LISTA DE PISTAS DEL ÁLBUM
+    // Para agregar nuevas canciones, añade un objeto más a este arreglo y sube
+    // el archivo .mp3 correspondiente dentro de la carpeta /audio/
+    // =========================================================================
+    const tracks = [
+      {
+        id: "01.1",
+        subject: "obgyn",
+        subjectLabel: "Ginecología / Obstetricia",
+        title: "Prenatal Care I: Diagnosis, Dating & First Visit",
+        subtitle: "Presunción, probabilidad y certeza • FUM y LCN • Calendario de controles y anamnesis",
+        src: "audio/01_1_prenatal_care.mp3",
+        available: true,
+        lyrics: `[Verse]
+Everyone loves in their own way
+Sometimes the fruit is a brand new life
+And prenatal care
+Means keeping it safe,
+To prevent any pain or strife
+A pregnancy test and pelvic signs fall under probability
+And you also need to know its age
+Symptoms fall under presumption
+
+[Verse]
+First comes the pregnancy test
+Then listen to a song
+One line, two lines
+Now you're getting ready,
+And a probability...
+
+Now it will be a lovely baby
+Fetal heartbeats or ultrasound view, certainty is arriving
+Gestational age and EDD calculation
+Rely on LMP and early ultrasound
+
+[Chorus]
+When fetal heartbeats
+Are heard from the baby
+With a Pinard horn...
+Or an ultrasound
+With Doppler, without Doppler
+I don't care at all...
+Because we are going to have
+A healthy baby
+
+[Verse]
+Next comes the timeline
+Last menstrual period
+Estimated due date
+Early ultrasound,
+Crown-rump length
+In the first trimester
+As the gold standard
+To date that baby.
+
+[Verse]
+Then the checkups begin
+Frequency of control
+Standard schedule
+Low risk, high risk
+Monthly till 28 weeks, which is 6 months
+Every two weeks till 36, roughly eight months
+And weekly from then on, after 36
+From the eighth to the ninth month
+Right until delivery...
+
+[Bridge]
+Get ready because here comes
+Your first consultation
+Obstetric risk, anamnesis
+History and risk
+History is easy, personal, family
+Surgical, past births or C-sections
+Abortions and spacing
+Weight of previous babies.`
+      },
+      {
+        id: "01.2",
+        subject: "obgyn",
+        subjectLabel: "Ginecología / Obstetricia",
+        title: "Prenatal Care II: Obstetric Exam & Red Flags",
+        subtitle: "Factores de alto riesgo • Altura uterina • Maniobras de Leopold • FCF y signos de alarma",
+        src: "audio/01_2_obstetric_exam.mp3",
+        available: false,
+        lyrics: `[Próximamente]
+Aquí irá la letra de la Pista 01.2 sobre Examen Físico Obstétrico y Signos de Alarma.
+Cuando generes el audio en Suno, guárdalo como audio/01_2_obstetric_exam.mp3 y cambia "available: false" a "available: true".`
+      },
+      {
+        id: "02.1",
+        subject: "peds",
+        subjectLabel: "Pediatría",
+        title: "Newborn Care & Neonatal Resuscitation",
+        subtitle: "Adaptación neonatal • Apgar • Recepción del recién nacido y pasos iniciales",
+        src: "audio/02_1_newborn_care.mp3",
+        available: false,
+        lyrics: `[Próximamente]
+Espacio reservado para la primera pista del módulo de Pediatría.`
+      }
+    ];
+
+    const trackListEl = document.getElementById("track-list");
+    const audioPlayer = document.getElementById("audio-player");
+    const nowPlayingEl = document.getElementById("now-playing");
+    const prevBtn = document.getElementById("prev-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const filterBtns = document.querySelectorAll(".filter-btn");
+
+    let currentFilter = "all";
+    let currentTrackIndex = -1;
+
+    function formatLyrics(raw) {
+      return raw.replace(/(\[.*?\])/g, '<span class="lyrics-tag">$1</span>');
+    }
+
+    function renderTracks() {
+      trackListEl.innerHTML = "";
+
+      tracks.forEach((track, index) => {
+        if (currentFilter !== "all" && track.subject !== currentFilter) return;
+
+        const isPlaying = index === currentTrackIndex && !audioPlayer.paused;
+        const card = document.createElement("article");
+        card.className = `track-card ${index === currentTrackIndex ? "playing" : ""} ${!track.available ? "upcoming" : ""}`;
+
+        const tagClass = track.subject === "obgyn" ? "tag-obgyn" : "tag-peds";
+
+        card.innerHTML = `
+          <div class="track-main">
+            <div class="track-left">
+              <button class="play-btn" data-index="${index}" ${!track.available ? "disabled" : ""} aria-label="Reproducir ${track.title}">
+                ${isPlaying ? "❚❚" : "▶"}
+              </button>
+              <div class="track-info">
+                <div class="track-meta">
+                  <span class="track-num">TRACK ${track.id}</span>
+                  <span class="subject-tag ${tagClass}">${track.subjectLabel}</span>
+                  ${!track.available ? '<span class="status-soon">En producción</span>' : ""}
+                </div>
+                <div class="track-title">${track.title}</div>
+                <div class="track-sub">${track.subtitle}</div>
+              </div>
+            </div>
+            <button class="lyrics-toggle" data-lyrics="${index}">Ver letra</button>
+          </div>
+          <div class="lyrics-panel" id="lyrics-${index}">
+            <div class="lyrics-text">${formatLyrics(track.lyrics)}</div>
+          </div>
+        `;
+
+        trackListEl.appendChild(card);
+      });
+
+      // Eventos de reproducción
+      document.querySelectorAll(".play-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.index);
+          playTrack(idx);
+        });
+      });
+
+      // Eventos de despliegue de letra
+      document.querySelectorAll(".lyrics-toggle").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = btn.dataset.lyrics;
+          const panel = document.getElementById(`lyrics-${idx}`);
+          const isOpen = panel.classList.toggle("open");
+          btn.textContent = isOpen ? "Ocultar letra" : "Ver letra";
+        });
+      });
+    }
+
+    function playTrack(index) {
+      const track = tracks[index];
+      if (!track || !track.available) return;
+
+      if (currentTrackIndex === index) {
+        if (audioPlayer.paused) {
+          audioPlayer.play();
+        } else {
+          audioPlayer.pause();
+        }
+        renderTracks();
+        return;
+      }
+
+      currentTrackIndex = index;
+      audioPlayer.src = track.src;
+      audioPlayer.play().catch(() => {
+        nowPlayingEl.innerHTML = `<span>Aviso:</span> Sube el archivo <strong>${track.src}</strong> para escucharlo`;
+      });
+      nowPlayingEl.innerHTML = `<span>Track ${track.id}:</span> ${track.title}`;
+      renderTracks();
+    }
+
+    function playAdjacent(step) {
+      const availableIndices = tracks
+        .map((t, i) => (t.available ? i : -1))
+        .filter(i => i !== -1);
+
+      if (availableIndices.length === 0) return;
+
+      const pos = availableIndices.indexOf(currentTrackIndex);
+      if (pos === -1) {
+        playTrack(availableIndices[0]);
+      } else {
+        const nextPos = (pos + step + availableIndices.length) % availableIndices.length;
+        playTrack(availableIndices[nextPos]);
+      }
+    }
+
+    audioPlayer.addEventListener("play", renderTracks);
+    audioPlayer.addEventListener("pause", renderTracks);
+    audioPlayer.addEventListener("ended", () => playAdjacent(1));
+
+    prevBtn.addEventListener("click", () => playAdjacent(-1));
+    nextBtn.addEventListener("click", () => playAdjacent(1));
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        filterBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        renderTracks();
+      });
+    });
+
+    renderTracks();
+  </script>
+</body>
+</html>
